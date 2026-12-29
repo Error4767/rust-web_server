@@ -6,8 +6,6 @@ use futures::StreamExt;
 use std::{collections::HashMap, fs as fsSync, sync::Arc};
 use urlencoding::decode;
 
-use rand::Rng;
-
 use crate::actix_utils::get_header;
 
 const SURVIVAL_TIME: u64 = 7 * 86400; // 文件存活时间
@@ -46,11 +44,10 @@ lazy_static! {
 // 生成提取码
 async fn generate_fetch_code() -> i32 {
     let files = UPLOADED_FILES_INFO.files.lock().await;
-    let mut rng = rand::thread_rng();
-    let mut fetch_code = rng.gen_range(100000..1000000);
+    let mut fetch_code = rand::random_range(100000..1000000);
     // 如果已有，重新生成，直到没有
     while files.contains_key(&fetch_code) {
-        fetch_code = rng.gen_range(100000..1000000);
+        fetch_code = rand::random_range(100000..1000000);
     }
     fetch_code
 }
